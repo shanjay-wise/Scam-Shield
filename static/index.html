@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="description" content="Check if an SMS, WhatsApp message, UPI request, email, or screenshot is a scam.">
+  <title>Scam Shield — Check Messages &amp; Screenshots</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div id="offline-banner" class="offline-banner" role="status" aria-live="polite" hidden>
+    You appear to be offline. Reconnect to mobile data or Wi-Fi to check messages.
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 64 64" width="36" height="36" aria-hidden="true">
+          <rect width="64" height="64" rx="16" fill="#0f172a"/>
+          <path d="M32 10L14 18v14c0 11.8 7.7 22.8 18 26 10.3-3.2 18-14.2 18-26V18L32 10z" fill="#2563eb"/>
+          <path d="M27.5 33.5l-4.5-4.5-2.8 2.8 7.3 7.3 14.3-14.3-2.8-2.8-11.5 11.5z" fill="#ffffff"/>
+        </svg>
+        <div>
+          <h1 class="brand-title">Scam Shield</h1>
+          <p class="brand-subtitle" data-i18n="subtitle">Check SMS, WhatsApp, UPI &amp; screenshots</p>
+        </div>
+      </div>
+
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" data-lang="hi" aria-pressed="false">हिंदी</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <form id="analyze-form" class="analyze-form" novalidate>
+      <section class="card input-card" aria-labelledby="input-heading">
+        <h2 id="input-heading" class="visually-hidden">Message or Screenshot Input</h2>
+
+        <div class="tab-bar" role="tablist" aria-label="Input method">
+          <button
+            type="button"
+            id="tab-text"
+            class="tab-btn is-active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-text"
+          >
+            <span data-i18n="tabText">Paste Message</span>
+          </button>
+          <button
+            type="button"
+            id="tab-image"
+            class="tab-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-image"
+          >
+            <span data-i18n="tabImage">Upload Screenshot</span>
+          </button>
+        </div>
+
+        <div id="panel-text" class="tab-panel" role="tabpanel" aria-labelledby="tab-text">
+          <div class="paste-row">
+            <button type="button" id="paste-btn" class="btn btn-secondary btn-paste">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span data-i18n="pasteBtn">Paste from clipboard</span>
+            </button>
+            <button type="button" id="clear-text-btn" class="btn btn-ghost" hidden data-i18n="clearBtn">Clear</button>
+          </div>
+          <p id="paste-hint" class="helper-hint" hidden data-i18n="pasteHint">
+            Long-press the box and tap Paste
+          </p>
+
+          <label for="message-input" class="visually-hidden">Suspicious message text</label>
+          <textarea
+            id="message-input"
+            name="text"
+            class="message-textarea"
+            rows="4"
+            maxlength="3000"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="done"
+            placeholder="Paste SMS, WhatsApp forward, UPI request, or email here..."
+          ></textarea>
+
+          <div class="textarea-meta">
+            <span id="char-count" class="char-count">0 / 3000</span>
+          </div>
+
+          <div class="samples-section">
+            <p class="samples-label" data-i18n="samplesLabel">Try an example:</p>
+            <div class="chip-row">
+              <button type="button" class="chip-btn" data-sample="kyc">Fake Bank KYC</button>
+              <button type="button" class="chip-btn" data-sample="upi">UPI Collect Trap</button>
+              <button type="button" class="chip-btn" data-sample="safe">Genuine Bank Alert</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="panel-image" class="tab-panel" role="tabpanel" aria-labelledby="tab-image" hidden>
+          <div class="upload-area">
+            <input
+              type="file"
+              id="image-input"
+              name="image"
+              class="file-input-hidden"
+              accept="image/png,image/jpeg,image/webp"
+            >
+            <label for="image-input" class="btn btn-secondary file-picker-btn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <path d="M21 15l-5-5L5 21"/>
+              </svg>
+              <span data-i18n="chooseImage">Choose Screenshot or Photo</span>
+            </label>
+            <p class="helper-hint" data-i18n="imageHint">PNG, JPEG, or WEBP. Large photos are compressed automatically.</p>
+          </div>
+
+          <div id="image-preview-box" class="image-preview-box" hidden>
+            <img id="image-preview" class="image-preview" alt="Selected screenshot preview">
+            <div class="image-meta-row">
+              <span id="image-size-info" class="image-size-info"></span>
+              <button type="button" id="remove-image-btn" class="btn btn-ghost" data-i18n="removeImage">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="form-error" class="alert alert-error" role="alert" hidden></div>
+      </section>
+
+      <div class="sticky-submit-bar">
+        <button type="submit" id="submit-btn" class="btn btn-primary btn-submit">
+          <span data-i18n="submitBtn">Check for scams</span>
+        </button>
+      </div>
+    </form>
+
+    <section id="loading-section" class="card loading-card" aria-live="polite" hidden>
+      <div class="skeleton skeleton-badge"></div>
+      <div class="skeleton skeleton-title"></div>
+      <div class="skeleton skeleton-line"></div>
+      <div class="skeleton skeleton-line short"></div>
+      <p id="slow-network-msg" class="slow-network-msg" hidden data-i18n="slowNetwork">
+        Still working… slow connection?
+      </p>
+    </section>
+
+    <section id="error-section" class="card error-card" role="alert" hidden>
+      <p id="api-error-text" class="error-card-text"></p>
+      <button type="button" id="retry-btn" class="btn btn-primary" data-i18n="retryBtn">Try again</button>
+    </section>
+
+    <section id="results-section" class="results-section" hidden>
+      <article class="card verdict-card" aria-labelledby="result-heading">
+        <div class="verdict-top">
+          <div class="gauge-wrap" aria-hidden="true">
+            <svg class="gauge-svg" viewBox="0 0 120 120" width="96" height="96">
+              <circle class="gauge-track" cx="60" cy="60" r="50" stroke-width="10" fill="none"/>
+              <circle id="gauge-arc" class="gauge-arc" cx="60" cy="60" r="50" stroke-width="10" fill="none" stroke-linecap="round"/>
+            </svg>
+            <div class="gauge-center">
+              <span id="risk-score-val" class="gauge-score">0</span>
+              <span class="gauge-max">/100</span>
+            </div>
+          </div>
+
+          <div class="verdict-info">
+            <span id="verdict-badge" class="verdict-badge">Safe</span>
+            <h2 id="result-heading" class="result-heading" tabindex="-1">Result</h2>
+            <p id="scam-type-label" class="scam-type-label"></p>
+          </div>
+        </div>
+
+        <p id="explanation-text" class="explanation-text"></p>
+        <p id="confidence-note" class="confidence-note" hidden></p>
+      </article>
+
+      <article id="red-flags-card" class="card" hidden>
+        <h3 class="card-title" data-i18n="redFlagsTitle">Warning signs</h3>
+        <ul id="red-flags-list" class="detail-list"></ul>
+      </article>
+
+      <article id="what-to-do-card" class="card" hidden>
+        <h3 class="card-title" data-i18n="whatToDoTitle">What to do</h3>
+        <ul id="what-to-do-list" class="detail-list"></ul>
+      </article>
+
+      <article id="extracted-card" class="card" hidden>
+        <h3 class="card-title" data-i18n="extractedTitle">Text read from screenshot</h3>
+        <p id="extracted-text" class="extracted-text"></p>
+      </article>
+
+      <article id="family-card" class="card family-card" hidden>
+        <h3 class="card-title" data-i18n="familyTitle">Warn your family</h3>
+        <p id="family-warning-text" class="family-warning-text"></p>
+        <div class="share-actions">
+          <button type="button" id="web-share-btn" class="btn btn-secondary" hidden data-i18n="shareBtn">Share</button>
+          <a id="whatsapp-share-link" class="btn btn-whatsapp" href="https://wa.me/" target="_blank" rel="noopener noreferrer" data-i18n="whatsappBtn">
+            Send on WhatsApp
+          </a>
+          <button type="button" id="copy-warning-btn" class="btn btn-secondary" data-i18n="copyBtn">Copy</button>
+        </div>
+      </article>
+
+      <article class="card report-card">
+        <h3 class="card-title" data-i18n="reportTitle">Report cybercrime in India</h3>
+        <div class="report-actions">
+          <a href="tel:1930" class="btn btn-danger btn-call-1930" data-i18n="call1930">Call 1930 (Helpline)</a>
+          <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="reportPortal">
+            Report on cybercrime.gov.in
+          </a>
+        </div>
+      </article>
+
+      <p id="disclaimer-text" class="disclaimer-text"></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Scam Shield • Never share OTP, UPI PIN, or CVV with anyone.</p>
+  </footer>
+</body>
+</html>

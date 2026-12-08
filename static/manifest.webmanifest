@@ -1,0 +1,17 @@
+{
+  "name": "Scam Shield",
+  "short_name": "Scam Shield",
+  "description": "Check suspicious SMS, WhatsApp, UPI messages, emails, or screenshots for scams in India.",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#0f172a",
+  "background_color": "#f8fafc",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
